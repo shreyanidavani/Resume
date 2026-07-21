@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SHREYA NIDAVANI | Cinematic Interactive Portfolio</title>
+  
+  <!-- Font Imports -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Libraries CDN -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.19/bundled/lenis.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <!-- Tailwind Configuration -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            cyber: {
+              dark: '#08080a',
+              light: '#f3f4f6',
+              electric: '#0052ff',
+              purple: '#bd00ff',
+              cyan: '#00f0ff',
+              pink: '#ff007a',
+              cardDark: 'rgba(10, 10, 15, 0.7)',
+              cardLight: 'rgba(255, 255, 255, 0.75)',
+            }
+          },
+          fontFamily: {
+            orbitron: ['Orbitron', 'sans-serif'],
+            space: ['"Space Grotesk"', 'sans-serif'],
+            outfit: ['Outfit', 'sans-serif']
+          },
+          animation: {
+            'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'float': 'float 6s ease-in-out infinite',
+            'scan': 'scan 4s linear infinite',
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Custom CSS System -->
+  <style>
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #08080a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #0052ff, #bd00ff);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #00f0ff;
+      box-shadow: 0 0 10px #00f0ff;
+    }
+
+    /* Glow Utilities */
+    .neon-text-blue { text-shadow: 0 0 5px rgba(0,82,255,0.5); }
+    .neon-text-cyan { text-shadow: 0 0 5px rgba(0,240,255,0.5); }
+    .neon-border-cyan {
+      box-shadow: 0 0 15px rgba(0, 240, 255, 0.2), inset 0 0 10px rgba(0, 240, 255, 0.1);
+      border-color: rgba(0, 240, 255, 0.5);
+    }
+    .neon-border-purple {
+      box-shadow: 0 0 15px rgba(189, 0, 255, 0.2), inset 0 0 10px rgba(189, 0, 255, 0.1);
+      border-color: rgba(189, 0, 255, 0.5);
+    }
+    .neon-border-pink {
+      box-shadow: 0 0 15px rgba(255, 0, 122, 0.2), inset 0 0 10px rgba(255, 0, 122, 0.1);
+      border-color: rgba(255, 0, 122, 0.5);
+    }
+
+    /* Glassmorphism Panel styles */
+    .glass-panel {
+      background: rgba(10, 10, 15, 0.7);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .light .glass-panel {
+      background: rgba(255, 255, 255, 0.75);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
+    /* Scanner overlay scanline */
+    .hologram-overlay::after {
+      content: " ";
+      display: block;
+      position: absolute;
+      top: 0; left: 0; bottom: 0; right: 0;
+      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+      z-index: 2;
+      background-size: 100% 3px, 6px 100%;
+      pointer-events: none;
+    }
+    .scanner-line {
+      position: absolute;
+      width: 100%;
+      height: 4px;
+      background: linear-gradient(180deg, transparent, rgba(0, 240, 255, 0.7), transparent);
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.8);
+      animation: scan 4s linear infinite;
+      pointer-events: none;
+      z-index: 10;
+    }
+    @keyframes scan {
+      0% { top: 0%; }
+      50% { top: 100%; }
+      100% { top: 0%; }
+    }
+
+    /* Grid layout */
+    .grid-bg {
+      background-size: 40px 40px;
+      background-image: 
+        linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+    }
+    .light .grid-bg {
+      background-image: 
+        linear-gradient(to right, rgba(0, 0, 0, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 0, 0, 0.03) 1px, transparent 1px);
+    }
+
+    /* Perspective styling for 3D card */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+    }
+
+    /* Animated Border Gradients */
+    .animated-border {
+      position: relative;
+      background: linear-gradient(135deg, rgba(0,82,255,0.1), rgba(189,0,255,0.1));
+    }
+    .animated-border::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(90deg, #0052ff, #bd00ff, #00f0ff, #ff007a, #0052ff);
+      background-size: 400% 400%;
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      animation: border-rotate 8s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes border-rotate {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 400% 50%; }
+    }
+  </style>
+</head>
+<body class="bg-cyber-dark text-white font-outfit overflow-x-hidden antialiased selection:bg-cyber-cyan selection:text-black">
+  
+  <div id="root"></div>
+
+  <!-- React Code Bundle (compiled by Babel Standalone) -->
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    // SVG icon pack loader shim to render inline responsive SVG icons since standard Lucide React packages are offline
+    const Icons = {
+      Cpu: () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-cpu"><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M9 1v3"/><path d="M15 1v3"/><path d="M9 20v3"/><path d="M15 20v3"/><path d="M20 9h3"/><path d="M20 15h3"/><path d="M1 9h3"/><path d="M1 15h3"/></svg>,
+      Sparkles: () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-sparkles"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275Z"/><path d="m5 3 1 2.5L8.5 6 6 7 5 9.5 4 7 1.5 6 4 5Z"/><path d="m19 17 1 2.5 2.5.5-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1Z"/></svg>,
+      Award: () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-award"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>,
+      Trophy: () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-trophy"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.45 1-1 1H4v2h16v-2h-5c-.55 0-1-.45-1-1v-2.34"/><path d="M12 2a6 6 0 0 1 6 6v5a6 6 0 0 1-6 6 6 6 0 0 1-6-6V8a6 6 0 0 1 6-6Z"/></svg>,
+      GraduationCap: () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-graduation-cap"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5"/></svg>,
+      Code: () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-code"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>,
+      Database: () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-database"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>,
+      Mail: () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-mail"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>,
+      Phone: () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-phone"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>,
+      MapPin: () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-map-pin"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>,
+      Terminal: () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-terminal"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>,
+      Play: () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-play"><polygon points="6 3 20 12 6 21 6 3"/></svg>,
+      RotateCcw: () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-rotate-ccw"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><polyline points="3 3 3 8 8 8"/></svg>,
+      ChevronDown: () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-chevron-down"><path d="m6 9 6 6 6-6"/></svg>,
+      ChevronUp: () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-chevron-up"><path d="m18 15-6-6-6 6"/></svg>,
+      ArrowDown: () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-arrow-down"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>,
+      ArrowUpRight: () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-arrow-up-right"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>,
+      Volume2: () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-volume-2"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>,
+      VolumeX: () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-volume-x"><path d="M11 5 6 9H2v6h4l5 4V5z"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></svg>,
+      Sun: () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>,
+      Moon: () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-moon"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>,
+      Bot: () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-bot"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>,
+      User: () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-user"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>,
+      X: () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-x"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>,
+      Menu: () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-menu"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>,
+      Github: () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-github"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/></svg>,
+      Linkedin: () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-linkedin"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>,
+      ShieldCheck: () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-shield-check"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>,
+      Check: () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-check"><polyline points="20 6 9 17 4 12"/></svg>,
+      LayoutDashboard: () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-layout-dashboard"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="10" rx="1"/><rect width="7" height="5" x="3" y="14" rx="1"/></svg>,
+      Search: () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-search"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>,
+      Eye: () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-eye"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>,
+      Heart: () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-heart"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>,
+      Trash2: () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-trash-2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>,
+      Edit: () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-edit"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>,
+      Plus: () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-plus"><path d="M5 12h14"/><path d="M12 5v14"/></svg>,
+      CheckCircle: () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-check-circle"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>,
+      Calendar: () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-calendar"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>,
+      BookOpen: () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-book-open"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>,
+      Users2: () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-users-2"><path d="M14 19a6 6 0 0 0-12 0"/><circle cx="8" cy="9" r="4"/><path d="M22 19a6 6 0 0 0-6-6 4 4 0 1 0 0-8"/></svg>,
+      Timer: () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-timer"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="12" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></svg>,
+      Lightbulb: () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-lightbulb"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .6 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>,
+      BrainCircuit: () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-brain-circuit"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M9 13a3 3 0 0 1 3-3h1"/><path d="M12 10v4"/><path d="M14 14h1a3 3 0 0 0 3-3"/></svg>,
+      Compass: () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-compass"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>,
+      Sliders: () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-sliders"><line x1="4" x2="4" y1="21" y2="14"/><line x1="4" x2="4" y1="10" y2="3"/><line x1="12" x2="12" y1="21" y2="12"/><line x1="12" x2="12" y1="8" y2="3"/><line x1="20" x2="20" y1="21" y2="16"/><line x1="20" x2="20" y1="12" y2="3"/><line x1="2" x2="6" y1="14" y2="14"/><line x1="10" x2="14" y1="8" y2="8"/><line x1="18" x2="22" y1="16" y2="16"/></svg>,
+      CornerDownLeft: () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-corner-down-left"><polyline points="9 10 4 15 9 20"/><path d="M20 4v7a4 4 0 0 1-4 4H4"/></svg>
+    };
+
+    // Web Audio API Synthesizer (compiled inside preview)
+    class SynthAudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.ambientOscs = [];
+        this.ambientGain = null;
+        this.isPlayingAmbient = false;
+        this.muted = false;
+      }
+      init() {
+        if (this.ctx) return;
+        try {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioContext();
+          this.ambientGain = this.ctx.createGain();
+          this.ambientGain.gain.setValueAtTime(0, this.ctx.currentTime);
+          this.ambientGain.connect(this.ctx.destination);
+        } catch(e) {}
+      }
+      startAmbient() {
+        this.init();
+        if (!this.ctx || this.isPlayingAmbient) return;
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+        try {
+          const osc1 = this.ctx.createOscillator();
+          const filter1 = this.ctx.createBiquadFilter();
+          osc1.type = 'sawtooth';
+          osc1.frequency.setValueAtTime(55, this.ctx.currentTime);
+          filter1.type = 'lowpass';
+          filter1.frequency.setValueAtTime(180, this.ctx.currentTime);
+
+          const osc2 = this.ctx.createOscillator();
+          osc2.type = 'triangle';
+          osc2.frequency.setValueAtTime(82.4, this.ctx.currentTime);
+
+          const delay = this.ctx.createDelay();
+          delay.delayTime.setValueAtTime(0.4, this.ctx.currentTime);
+          const delayGain = this.ctx.createGain();
+          delayGain.gain.setValueAtTime(0.3, this.ctx.currentTime);
+
+          osc1.connect(filter1);
+          filter1.connect(this.ambientGain);
+          osc2.connect(delay);
+          delay.connect(delayGain);
+          delayGain.connect(this.ambientGain);
+          delayGain.connect(delay);
+
+          osc1.start();
+          osc2.start();
+          this.ambientOscs.push(osc1, osc2);
+          this.isPlayingAmbient = true;
+          this.ambientGain.gain.linearRampToValueAtTime(this.muted ? 0 : 0.25, this.ctx.currentTime + 2.0);
+          
+          this.startMelodyLoop();
+        } catch(e){}
+      }
+      startMelodyLoop() {
+        const notes = [220, 293.66, 329.63, 440, 587.33, 880];
+        this.melodyTimer = setInterval(() => {
+          if (!this.ctx || this.muted || !this.isPlayingAmbient) return;
+          if (Math.random() > 0.45) return;
+          try {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(notes[Math.floor(Math.random() * notes.length)], this.ctx.currentTime);
+            gain.gain.setValueAtTime(0, this.ctx.currentTime);
+            gain.gain.linearRampToValueAtTime(0.04, this.ctx.currentTime + 0.1);
+            gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + 1.5);
+            osc.connect(gain);
+            gain.connect(this.ambientGain);
+            osc.start();
+            osc.stop(this.ctx.currentTime + 1.8);
+          } catch(e){}
+        }, 1500);
+      }
+      stopAmbient() {
+        if (!this.isPlayingAmbient) return;
+        clearInterval(this.melodyTimer);
+        if (this.ambientGain) this.ambientGain.gain.linearRampToValueAtTime(0, this.ctx.currentTime + 0.5);
+        setTimeout(() => {
+          this.ambientOscs.forEach(o => { try {o.stop();} catch(e){} });
+          this.ambientOscs = [];
+          this.isPlayingAmbient = false;
+        }, 500);
+      }
+      setMute(isMuted) {
+        this.muted = isMuted;
+        if (!this.ctx || !this.ambientGain) return;
+        this.ambientGain.gain.linearRampToValueAtTime(isMuted ? 0 : 0.25, this.ctx.currentTime + 0.3);
+      }
+      playClick() {
+        this.init();
+        if (!this.ctx || this.muted) return;
+        try {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(1500, this.ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(300, this.ctx.currentTime + 0.12);
+          gain.gain.setValueAtTime(0.12, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + 0.15);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + 0.15);
+        } catch(e){}
+      }
+      playHover() {
+        this.init();
+        if (!this.ctx || this.muted) return;
+        try {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(1000, this.ctx.currentTime);
+          osc.frequency.setValueAtTime(1400, this.ctx.currentTime + 0.03);
+          gain.gain.setValueAtTime(0.03, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + 0.08);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + 0.08);
+        } catch(e){}
+      }
+    }
+    const audio = new SynthAudioEngine();
+
+    // 1. Opening Cinematic Component
+    const OpeningCinematic = ({ onComplete }) => {
+      const canvasRef = useRef(null);
+      const [percent, setPercent] = useState(0);
+      const [stage, setStage] = useState('loading');
+      const [soundEnabled, setSoundEnabled] = useState(false);
+
+      useEffect(() => {
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        let animationFrameId;
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+
+        const handleResize = () => {
+          width = canvas.width = window.innerWidth;
+          height = canvas.height = window.innerHeight;
+        };
+        window.addEventListener('resize', handleResize);
+
+        class Particle {
+          constructor() {
+            this.x = Math.random() * width;
+            this.y = Math.random() * height;
+            this.size = Math.random() * 1.5 + 0.5;
+            this.speedX = (Math.random() - 0.5) * 0.3;
+            this.speedY = (Math.random() - 0.5) * 0.3;
+            this.color = Math.random() > 0.5 ? '#00f0ff' : '#bd00ff';
+            this.opacity = Math.random() * 0.5 + 0.2;
+            this.fadeDirection = Math.random() > 0.5 ? 0.005 : -0.005;
+          }
+          update() {
+            this.x += this.speedX;
+            this.y += this.speedY;
+            if (this.x < 0) this.x = width;
+            if (this.x > width) this.x = 0;
+            if (this.y < 0) this.y = height;
+            if (this.y > height) this.y = 0;
+            this.opacity += this.fadeDirection;
+            if (this.opacity >= 0.8) this.fadeDirection = -0.005;
+            if (this.opacity <= 0.1) this.fadeDirection = 0.005;
+          }
+          draw() {
+            ctx.save();
+            ctx.globalAlpha = this.opacity;
+            ctx.shadowBlur = 8;
+            ctx.shadowColor = this.color;
+            ctx.fillStyle = this.color;
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+
+        const particles = Array.from({ length: 90 }, () => new Particle());
+
+        const animate = () => {
+          ctx.fillStyle = '#08080a';
+          ctx.fillRect(0, 0, width, height);
+          
+          const gradient = ctx.createRadialGradient(width/2, height/2, 50, width/2, height/2, width*0.7);
+          gradient.addColorStop(0, 'rgba(15, 12, 40, 0.4)');
+          gradient.addColorStop(0.5, 'rgba(8, 8, 10, 0.8)');
+          gradient.addColorStop(1, '#08080a');
+          ctx.fillStyle = gradient;
+          ctx.fillRect(0, 0, width, height);
+
+          particles.forEach(p => { p.update(); p.draw(); });
+          animationFrameId = requestAnimationFrame(animate);
+        };
+        animate();
+
+        return () => {
+          window.removeEventListener('resize', handleResize);
+          cancelAnimationFrame(animationFrameId);
+        };
+      }, []);
+
+      useEffect(() => {
+        if (stage !== 'loading') return;
+        const interval = setInterval(() => {
+          setPercent(prev => {
+            if (prev >= 100) {
+              clearInterval(interval);
+              setStage('reveal');
+              return 100;
+            }
+            return Math.min(prev + (prev > 80 ? 4 : Math.floor(Math.random() * 8) + 3), 100);
+          });
+        }, 100);
+        return () => clearInterval(interval);
+      }, [stage]);
+
+      const toggleSound = () => {
+        const state = !soundEnabled;
+        setSoundEnabled(state);
+        audio.setMute(!state);
+        if (state) {
+          audio.startAmbient();
+          audio.playClick();
+        } else {
+          audio.stopAmbient();
+        }
+      };
+
+      const startHologramSync = () => {
+        audio.playClick();
+        setStage('sync');
+        setTimeout(() => {
+          audio.playClick();
+          setStage('done');
+          setTimeout(() => { onComplete(); }, 800);
+        }, 3000);
+      };
+
+      return (
+        <div className="fixed inset-0 z-50 overflow-hidden bg-cyber-dark select-none flex items-center justify-center font-orbitron">
+          <canvas ref={canvasRef} className="absolute inset-0 w-full h-full pointer-events-none" />
+          <div className="hologram-overlay absolute inset-0 pointer-events-none" />
+          <button onClick={toggleSound} className="absolute top-6 right-6 z-50 flex items-center gap-2 px-4 py-2 border border-cyber-cyan/30 rounded-full glass-panel text-cyber-cyan text-xs hover:border-cyber-cyan transition-all">
+            {soundEnabled ? <Icons.Volume2 /> : <Icons.VolumeX />}
+            {soundEnabled ? 'AUDIO: ONLINE' : 'AUDIO: OFFLINE'}
+          </button>
+
+          {stage === 'loading' && (
+            <div className="flex flex-col items-center max-w-md px-6 text-center z-10">
+              <Icons.Terminal />
+              <h2 className="text-xl text-white tracking-[0.25em] font-bold mt-4 mb-6">BOOTING PORTFOLIO.SYS</h2>
+              <div className="w-64 h-1.5 bg-gray-900 rounded-full overflow-hidden border border-cyber-cyan/20 mb-3 relative">
+                <div className="h-full bg-gradient-to-r from-cyber-electric to-cyber-cyan rounded-full shadow-[0_0_8px_#00f0ff]" style={{ width: `${percent}%` }} />
+              </div>
+              <div className="text-cyber-cyan font-mono text-xs tracking-widest">{percent}% LOADED</div>
+            </div>
+          )}
+
+          {stage === 'reveal' && (
+            <div className="flex flex-col items-center text-center z-10 px-6">
+              <h1 className="text-4xl md:text-7xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-white via-cyan-100 to-cyber-cyan tracking-[0.15em] mb-4">SHREYA NIDAVANI</h1>
+              <p className="text-cyber-purple font-space text-xs tracking-[0.3em] uppercase mb-10">INFORMATION SCIENCE ENGINEER & DEVELOPER</p>
+              <button onClick={() => { audio.playClick(); setStage('resume'); }} className="px-8 py-3 border border-cyber-cyan rounded-md tracking-[0.2em] font-semibold hover:bg-cyber-cyan/15 hover:shadow-[0_0_20px_rgba(0,240,255,0.3)] transition-all">INITIALIZE DIGITAL PORTFOLIO</button>
+            </div>
+          )}
+
+          {(stage === 'resume' || stage === 'sync' || stage === 'done') && (
+            <div className="flex flex-col items-center z-10 max-w-4xl px-4 text-center w-full">
+              <div className="mb-6 font-space text-xs tracking-widest text-cyber-cyan uppercase">{stage === 'resume' ? 'Traditional Asset Detected' : 'Synchronizing digital nodes...'}</div>
+              <div className="relative w-72 h-[400px] perspective-1000 mb-10">
+                {stage === 'sync' && <div className="scanner-line absolute left-0 w-full" />}
+                <div className={`w-full h-full relative transition-all duration-1000 transform-style-3d ${stage === 'sync' ? 'scale-95' : ''} ${stage === 'done' ? 'scale-110 opacity-0' : ''}`}>
+                  
+                  {/* Traditional Resume Side */}
+                  <div className={`absolute inset-0 bg-white text-gray-800 p-6 rounded-lg shadow-2xl flex flex-col justify-between text-left transition-all duration-1000 backface-hidden ${stage !== 'resume' ? 'opacity-10 scale-90 border-cyber-purple border-2' : ''}`}>
+                    <div>
+                      <div className="border-b border-gray-400 pb-2 mb-3">
+                        <h3 className="font-sans font-bold text-base text-gray-900">SHREYA NIDAVANI</h3>
+                        <p className="text-[9px] text-gray-600">shreyanidavani203@gmail.com | Belagavi</p>
+                      </div>
+                      <div className="mb-3">
+                        <h4 className="text-[10px] font-bold text-gray-700 uppercase">Education</h4>
+                        <p className="text-[9px] font-semibold text-gray-800">KLS Gogte Institute of Technology</p>
+                        <p className="text-[8px] text-gray-600">B.E. Information Science (CGPA: 9.40)</p>
+                      </div>
+                      <div className="mb-3">
+                        <h4 className="text-[10px] font-bold text-gray-700 uppercase">Skills</h4>
+                        <p className="text-[8px] text-gray-600">Java, DSA, HTML, CSS, JavaScript, MySQL, Git</p>
+                      </div>
+                    </div>
+                    <div className="text-[8px] text-gray-400 border-t border-gray-200 pt-2 text-center">RESUME_V1.PDF</div>
+                  </div>
+
+                  {/* Cyber Hologram Side */}
+                  {stage !== 'resume' && (
+                    <div className="absolute inset-0 bg-cyber-cardDark border border-cyber-cyan/50 text-cyber-cyan p-6 rounded-lg flex flex-col justify-between text-left shadow-[0_0_35px_rgba(0,240,255,0.15)] backdrop-blur-xl">
+                      <div className="flex items-center justify-between border-b border-cyber-cyan/30 pb-3 mb-4">
+                        <span className="text-[9px] font-mono tracking-widest text-white">PORTFOLIO.OS v2.0</span>
+                        <span className="w-2 h-2 rounded-full bg-cyber-cyan animate-pulse" />
+                      </div>
+                      <div className="space-y-4">
+                        <div>
+                          <div className="text-[9px] font-mono text-white/50">SYSTEM SYNCHRONIZATION:</div>
+                          <div className="text-xs font-bold text-white">SHREYA_NIDAVANI.JSON</div>
+                        </div>
+                        <div>
+                          <div className="text-[9px] font-mono text-white/50">INTEGRITY CHECK:</div>
+                          <div className="text-xs text-cyber-pink font-bold">9.40 CGPA VERIFIED</div>
+                        </div>
+                      </div>
+                      <div className="text-[8px] font-mono text-cyber-purple border-t border-cyber-cyan/20 pt-2">STATUS: INJECTING UI</div>
+                    </div>
+                  )}
+
+                </div>
+              </div>
+
+              {stage === 'resume' && (
+                <button onClick={startHologramSync} className="px-8 py-3 bg-gradient-to-r from-cyber-electric via-cyber-purple to-cyber-cyan text-white rounded-md tracking-wider font-semibold hover:shadow-[0_0_20px_rgba(189,0,255,0.4)] transition-all animate-pulse">INITIATE HOLOGRAM CONVERSION</button>
+              )}
+            </div>
+          )}
+        </div>
+      );
+    };
+
+    // 2. Custom Cursor
+    const CustomCursor = () => {
+      const [position, setPosition] = useState({ x: 0, y: 0 });
+      const [trail, setTrail] = useState({ x: 0, y: 0 });
+      const [hidden, setHidden] = useState(true);
+
+      useEffect(() => {
+        if (window.matchMedia('(pointer: coarse)').matches) return;
+        const move = (e) => { setPosition({ x: e.clientX, y: e.clientY }); setHidden(false); };
+        window.addEventListener('mousemove', move);
+        return () => window.removeEventListener('mousemove', move);
+      }, []);
+
+      useEffect(() => {
+        let frame;
+        const update = () => {
+          setTrail(prev => ({ x: prev.x + (position.x - prev.x) * 0.15, y: prev.y + (position.y - prev.y) * 0.15 }));
+          frame = requestAnimationFrame(update);
+        };
+        frame = requestAnimationFrame(update);
+        return () => cancelAnimationFrame(frame);
+      }, [position]);
+
+      if (hidden) return null;
+      return (
+        <>
+          <div className="fixed top-0 left-0 w-8 h-8 rounded-full pointer-events-none z-50 -translate-x-1/2 -translate-y-1/2 border border-cyber-cyan bg-cyber-cyan/10" style={{ left: `${trail.x}px`, top: `${trail.y}px`, boxShadow: '0 0 10px #00f0ff' }} />
+          <div className="fixed top-0 left-0 w-2.5 h-2.5 rounded-full pointer-events-none z-50 -translate-x-1/2 -translate-y-1/2 bg-white" style={{ left: `${position.x}px`, top: `${position.y}px` }} />
+        </>
+      );
+    };
+
+    // 3. Navbar
+    const Navbar = ({ soundEnabled, setSoundEnabled, darkMode, setDarkMode }) => {
+      const [scrolled, setScrolled] = useState(false);
+      const [scrollProgress, setScrollProgress] = useState(0);
+
+      useEffect(() => {
+        const handle = () => {
+          setScrolled(window.scrollY > 20);
+          const total = document.documentElement.scrollHeight - window.innerHeight;
+          if (total > 0) setScrollProgress((window.scrollY / total) * 100);
+        };
+        window.addEventListener('scroll', handle);
+        return () => window.removeEventListener('scroll', handle);
+      }, []);
+
+      const handleNav = (href) => {
+        audio.playClick();
+        document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' });
+      };
+
+      return (
+        <>
+          <div className="fixed top-0 left-0 h-1 bg-gradient-to-r from-cyber-electric via-cyber-purple to-cyber-cyan z-50" style={{ width: `${scrollProgress}%` }} />
+          <nav className={`fixed top-4 left-1/2 -translate-x-1/2 w-[92%] max-w-7xl z-40 rounded-full transition-all duration-300 ${scrolled ? 'glass-panel py-3 px-6 shadow-2xl' : 'bg-transparent py-5 px-6'}`}>
+            <div className="flex items-center justify-between">
+              <a href="#home" onClick={(e) => { e.preventDefault(); handleNav('#home'); }} className="font-orbitron font-extrabold text-lg tracking-wider text-white">
+                <span className="text-cyber-cyan">⚡</span> SHREYA<span className="text-cyber-cyan">.N</span>
+              </a>
+              <div className="hidden lg:flex items-center gap-8 font-space text-xs tracking-wider">
+                {['Home', 'About', 'Education', 'Skills', 'Projects', 'Experience', 'Terminal', 'Contact'].map(n => (
+                  <a key={n} href={`#${n.toLowerCase()}`} onClick={(e) => { e.preventDefault(); handleNav(`#${n.toLowerCase()}`); }} onMouseEnter={() => audio.playHover()} className="text-gray-300 hover:text-cyber-cyan transition-colors">{n}</a>
+                ))}
+              </div>
+              <div className="flex items-center gap-3">
+                <button onClick={() => { audio.playClick(); setSoundEnabled(!soundEnabled); audio.setMute(soundEnabled); if (!soundEnabled) audio.startAmbient(); else audio.stopAmbient(); }} className="p-2 border border-cyber-cyan/20 rounded-full text-cyber-cyan">
+                  {soundEnabled ? <Icons.Volume2 /> : <Icons.VolumeX />}
+                </button>
+                <button onClick={() => { audio.playClick(); setDarkMode(!darkMode); }} className={`p-2 border rounded-full ${darkMode ? 'border-cyber-purple/20 text-cyber-purple' : 'border-amber-500/20 text-amber-500'}`}>
+                  {darkMode ? <Icons.Sun /> : <Icons.Moon />}
+                </button>
+              </div>
+            </div>
+          </nav>
+        </>
+      );
+    };
+
+    // 4. Hero Section
+    const Hero = () => {
+      const [text, setText] = useState('');
+      const [roleIdx, setRoleIdx] = useState(0);
+      const [charIdx, setCharIdx] = useState(0);
+      const [deleting, setDeleting] = useState(false);
+      const [mouse, setMouse] = useState({ x: 0, y: 0 });
+
+      const roles = ['Information Science Engineer', 'Java Developer', 'Frontend Developer', 'Creative Problem Solver'];
+
+      useEffect(() => {
+        const active = roles[roleIdx];
+        let speed = deleting ? 30 : 80;
+        if (!deleting && charIdx === active.length) { speed = 2000; setDeleting(true); }
+        else if (deleting && charIdx === 0) { setDeleting(false); setRoleIdx(prev => (prev + 1) % roles.length); }
+        const timer = setTimeout(() => {
+          setText(deleting ? active.substring(0, charIdx - 1) : active.substring(0, charIdx + 1));
+          setCharIdx(prev => prev + (deleting ? -1 : 1));
+        }, speed);
+        return () => clearTimeout(timer);
+      }, [charIdx, deleting, roleIdx]);
+
+      const handleMove = (e) => {
+        const rect = e.currentTarget.getBoundingClientRect();
+        setMouse({ x: (e.clientX - rect.left - rect.width/2)/(rect.width/2), y: (e.clientY - rect.top - rect.height/2)/(rect.height/2) });
+      };
+
+      return (
+        <section id="home" className="relative min-h-screen flex items-center justify-center pt-24 pb-16 grid-bg">
+          <div className="absolute top-1/4 left-1/4 w-80 h-80 rounded-full bg-cyber-electric/5 blur-[100px] pointer-events-none animate-pulse-slow" />
+          <div className="absolute bottom-1/4 right-1/4 w-80 h-80 rounded-full bg-cyber-purple/5 blur-[100px] pointer-events-none animate-pulse-slow" />
+          
+          <div className="max-w-7xl w-[90%] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center relative z-10">
+            <div className="lg:col-span-7 flex flex-col items-start space-y-6">
+              <span className="px-3 py-1 rounded-full border border-cyber-cyan/35 bg-cyber-cyan/5 text-cyber-cyan text-xs font-mono tracking-widest uppercase">READY_TO_DEPLOY.BIN</span>
+              <h1 className="text-4xl md:text-7xl font-black font-orbitron text-white leading-tight">
+                SHREYA <br />
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyber-cyan via-cyber-electric to-cyber-purple">NIDAVANI</span>
+              </h1>
+              <div className="h-8 font-space text-lg md:text-2xl text-cyber-cyan font-bold">{text}<span className="w-1 h-6 bg-cyber-cyan ml-1 inline-block animate-pulse" /></div>
+              <p className="text-gray-400 text-sm md:text-base max-w-lg leading-relaxed">Motivated and detail-oriented Information Science student with a strong foundation in Java, Data Structures, and Modern Web Development.</p>
+              <div className="flex flex-wrap gap-4 pt-4">
+                <a href="#projects" onClick={(e) => { e.preventDefault(); audio.playClick(); document.querySelector('#projects')?.scrollIntoView({ behavior: 'smooth' }); }} className="px-6 py-3 border border-cyber-cyan text-cyber-cyan rounded tracking-wider font-semibold hover:bg-cyber-cyan/10 transition-all text-xs font-bold">EXPLORE PROJECTS</a>
+                <a href="mailto:shreyanidavani203@gmail.com" onClick={() => audio.playClick()} className="px-6 py-3 bg-gradient-to-r from-cyber-electric to-cyber-purple text-white rounded tracking-wider font-semibold hover:shadow-lg transition-all text-xs font-bold">CONTACT ME</a>
+              </div>
+            </div>
+
+            <div className="lg:col-span-5 flex justify-center items-center">
+              <div onMouseMove={handleMove} onMouseLeave={() => setMouse({ x: 0, y: 0 })} className="relative w-72 h-96 rounded-2xl cursor-pointer select-none transition-transform duration-200" style={{ transform: `perspective(1000px) rotateY(${mouse.x * 20}deg) rotateX(${-mouse.y * 20}deg)`, transformStyle: 'preserve-3d' }}>
+                <div className="absolute inset-0 rounded-2xl animated-border" />
+                <div className="absolute inset-[3px] rounded-2xl glass-panel p-6 flex flex-col justify-between items-center text-center overflow-hidden">
+                  <div className="scanner-line absolute left-0 w-full opacity-60" />
+                  <div className="w-full flex justify-between text-[10px] font-mono text-gray-500"><span>COORD_SYS: ONLINE</span><span className="text-cyber-cyan animate-pulse">ACTIVE</span></div>
+                  <div className="w-36 h-36 rounded-full border-2 border-cyber-cyan/30 p-1 bg-cyber-dark overflow-hidden relative">
+                    <div className="w-full h-full rounded-full bg-cover bg-center border border-cyber-cyan/50" style={{ backgroundImage: `url('./public/shreya.jpg')` }} />
+                  </div>
+                  <div className="space-y-1">
+                    <h3 className="font-orbitron font-extrabold text-lg text-white">SHREYA.N</h3>
+                    <span className="px-2.5 py-0.5 rounded bg-cyber-purple/10 border border-cyber-purple/20 text-cyber-purple text-[9px] font-mono uppercase">9.40 CGPA VERIFIED</span>
+                  </div>
+                  <div className="w-full text-[10px] font-mono text-gray-500 border-t border-white/5 pt-3">YEAR: 2023 - 2027</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+    };
+
+    // 5. About Section
+    const About = () => {
+      const stats = [
+        { label: 'CGPA', val: '9.40', icon: <Icons.GraduationCap />, color: 'border-cyber-cyan' },
+        { label: 'Projects', val: '10+', icon: <Icons.Code />, color: 'border-cyber-purple' },
+        { label: 'Internships', val: '1+', icon: <Icons.Cpu />, color: 'border-cyber-electric' },
+        { label: 'Hackathons', val: '5+', icon: <Icons.Award />, color: 'border-cyber-pink' }
+      ];
+
+      return (
+        <section id="about" className="py-24 relative overflow-hidden bg-cyber-dark/50">
+          <div className="max-w-7xl w-[90%] mx-auto relative z-10">
+            <div className="mb-12">
+              <span className="text-cyber-cyan font-mono text-xs uppercase tracking-widest">// MODULE_01: ACADEMICS & BIO</span>
+              <h2 className="text-3xl md:text-5xl font-black font-orbitron text-white tracking-wider mt-2">ABOUT ME</h2>
+            </div>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+              <div className="lg:col-span-5 flex justify-center">
+                <div className="relative w-64 h-64 rounded-full border border-dashed border-cyber-cyan/35 flex items-center justify-center p-4">
+                  <div className="w-full h-full rounded-full bg-cover bg-center border border-cyber-cyan/30" style={{ backgroundImage: `url('./public/shreya.jpg')` }} />
+                </div>
+              </div>
+              <div className="lg:col-span-7 space-y-6">
+                <p className="text-gray-400 leading-relaxed font-outfit">Motivated and detail-oriented Information Science student with a strong foundation in Java and Data Structures. Passionate about web development and building user-friendly applications. Eager to learn, contribute, and grow in a challenging environment.</p>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                  {stats.map((s, idx) => (
+                    <div key={idx} onMouseEnter={() => audio.playHover()} className={`glass-panel border p-4 rounded-xl flex flex-col justify-between items-start space-y-3 hover:scale-105 transition-all ${s.color}`}>
+                      <div className="p-2 bg-white/5 border border-white/5 rounded-lg">{s.icon}</div>
+                      <div>
+                        <div className="text-xl md:text-2xl font-extrabold font-orbitron text-white">{s.val}</div>
+                        <div className="text-[9px] font-space text-gray-500 uppercase font-semibold mt-1">{s.label}</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+    };
+
+    // 6. Education Section
+    const Education = () => {
+      const [expanded, setExpanded] = useState(null);
+      const data = [
+        { inst: 'KLS Gogte Institute of Technology, Belagavi', deg: 'B.E in Information Science and Engineering', dur: '2023 - 2027', res: 'CGPA: 9.40', details: ['Focus on Data Structures, algorithms, software engineering principles.', 'Secured high academic ranking.'] },
+        { inst: 'Konnur PU College, Yellatti', deg: '12th PUC - Science', dur: '2022', res: 'PUC - 96%', details: ['Focused on Physics, Chemistry, Math, and Computer Science.', 'First class distinction.'] },
+        { inst: 'Adarsh School RMSA, Mekhali', deg: '10th SSLC', dur: '2020', res: 'SSLC - 94%', details: ['Completed secondary school with high distinction.'] }
+      ];
+
+      return (
+        <section id="education" className="py-24 bg-cyber-dark">
+          <div className="max-w-4xl w-[90%] mx-auto">
+            <div className="mb-12">
+              <span className="text-cyber-purple font-mono text-xs uppercase tracking-widest">// MODULE_02: EDUCATION RECORD</span>
+              <h2 className="text-3xl md:text-5xl font-black font-orbitron text-white tracking-wider mt-2">EDUCATION</h2>
+            </div>
+            <div className="relative border-l border-cyber-purple/30 ml-4 pl-6 space-y-8">
+              {data.map((item, idx) => (
+                <div key={idx} className="relative group">
+                  <div className="absolute -left-[35px] top-1 w-6 h-6 rounded-full border border-cyber-purple bg-cyber-dark z-10 flex items-center justify-center"><Icons.GraduationCap /></div>
+                  <div className="glass-panel border border-white/5 rounded-xl p-5 hover:bg-white/[0.02] cursor-pointer" onClick={() => { audio.playClick(); setExpanded(expanded === idx ? null : idx); }}>
+                    <div className="flex justify-between items-start gap-4">
+                      <div>
+                        <span className="text-[10px] font-mono text-cyber-cyan">{item.dur} | <span className="text-white border border-cyber-cyan/30 px-1.5 py-0.5 rounded">{item.res}</span></span>
+                        <h3 className="text-base font-bold text-white mt-1.5">{item.inst}</h3>
+                        <p className="text-xs text-gray-500 font-space">{item.deg}</p>
+                      </div>
+                      <button className="text-gray-500">{expanded === idx ? <Icons.ChevronUp /> : <Icons.ChevronDown />}</button>
+                    </div>
+                    {expanded === idx && (
+                      <ul className="list-disc list-inside mt-4 pt-4 border-t border-white/5 text-xs text-gray-400 space-y-1">
+                        {item.details.map((d, dIdx) => <li key={dIdx}>{d}</li>)}
+                      </ul>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      );
+    };
+
+    // 7. Skills Section
+    const Skills = () => {
+      const skills = [
+        { name: 'Java', level: 90, cat: 'Languages', color: '#00f0ff' },
+        { name: 'DSA', level: 85, cat: 'Languages', color: '#00f0ff' },
+        { name: 'HTML', level: 95, cat: 'Web', color: '#bd00ff' },
+        { name: 'CSS', level: 90, cat: 'Web', color: '#bd00ff' },
+        { name: 'JavaScript', level: 85, cat: 'Web', color: '#bd00ff' },
+        { name: 'Git', level: 80, cat: 'Tools', color: '#ff007a' },
+        { name: 'GitHub', level: 85, cat: 'Tools', color: '#ff007a' },
+        { name: 'VS Code', level: 90, cat: 'Tools', color: '#ff007a' },
+        { name: 'MySQL', level: 80, cat: 'Database', color: '#ff007a' }
+      ];
+
+      return (
+        <section id="skills" className="py-24 bg-cyber-dark/50 grid-bg">
+          <div className="max-w-6xl w-[90%] mx-auto">
+            <div className="mb-12">
+              <span className="text-cyber-cyan font-mono text-xs uppercase tracking-widest">// MODULE_03: TECHNICAL CAPABILITIES</span>
+              <h2 className="text-3xl md:text-5xl font-black font-orbitron text-white tracking-wider mt-2">TECH STACK</h2>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+              {skills.map((s, idx) => {
+                const radius = 30;
+                const circ = 2 * Math.PI * radius;
+                const offset = circ - (s.level/100) * circ;
+                return (
+                  <div key={idx} onMouseEnter={() => audio.playHover()} className="glass-panel border border-white/5 rounded-xl p-5 flex items-center justify-between gap-4 hover:scale-[1.02] transition-all">
+                    <div>
+                      <span className="text-[8px] font-mono text-gray-500 block uppercase">{s.cat}</span>
+                      <h3 className="text-base font-bold text-white mt-1">{s.name}</h3>
+                      <div className="w-24 h-1 bg-white/5 rounded-full mt-2 relative overflow-hidden">
+                        <div className="h-full rounded-full" style={{ width: `${s.level}%`, backgroundColor: s.color }} />
+                      </div>
+                    </div>
+                    <div className="relative w-16 h-16 flex items-center justify-center">
+                      <svg className="w-full h-full transform -rotate-90">
+                        <circle cx="32" cy="32" r={radius} className="stroke-white/5 fill-transparent" strokeWidth="3" />
+                        <circle cx="32" cy="32" r={radius} className="fill-transparent" strokeWidth="3" stroke={s.color} strokeDasharray={circ} strokeDashoffset={offset} strokeLinecap="round" />
+                      </svg>
+                      <span className="absolute text-xs font-bold font-orbitron">{s.level}%</span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      );
+    };
+
+    // 8. Projects Section (Featured: Recipe Management System)
+    const Projects = () => {
+      const [recipes, setRecipes] = useState([
+        { id: 1, title: 'Italian Pasta Carbonara', category: 'Dinner', likes: 142, creator: 'Chef Maria' },
+        { id: 2, title: 'Avocado Toast Deluxe', category: 'Breakfast', likes: 98, creator: 'David K.' },
+        { id: 3, title: 'Berry Smoothie Bowl', category: 'Breakfast', likes: 76, creator: 'Sara L.' }
+      ]);
+      const [search, setSearch] = useState('');
+      const [activeFilter, setActiveFilter] = useState('All');
+
+      const handleLike = (id) => {
+        audio.playClick();
+        setRecipes(recipes.map(r => r.id === id ? { ...r, likes: r.likes + 1 } : r));
+      };
+
+      const handleAdd = () => {
+        audio.playClick();
+        const fresh = { id: Date.now(), title: 'New Recipe ' + (recipes.length+1), category: 'Lunch', likes: 1, creator: 'Shreya.N' };
+        setRecipes([fresh, ...recipes]);
+      };
+
+      const filtered = recipes.filter(r => (activeFilter === 'All' || r.category === activeFilter) && r.title.toLowerCase().includes(search.toLowerCase()));
+
+      return (
+        <section id="projects" className="py-24 bg-cyber-dark">
+          <div className="max-w-7xl w-[90%] mx-auto">
+            <div className="mb-12">
+              <span className="text-cyber-pink font-mono text-xs uppercase tracking-widest">// MODULE_04: RECENT INNOVATIONS</span>
+              <h2 className="text-3xl md:text-5xl font-black font-orbitron text-white tracking-wider mt-2">PROJECT SHOWCASE</h2>
+            </div>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+              <div className="lg:col-span-5 glass-panel border border-white/5 p-6 rounded-2xl flex flex-col justify-between">
+                <div className="space-y-4">
+                  <span className="px-2.5 py-0.5 rounded bg-cyber-pink/10 border border-cyber-pink/20 text-cyber-pink text-[9px] font-mono tracking-widest uppercase">FEATURED PROJECT</span>
+                  <h3 className="text-2xl font-black font-orbitron">RECIPE MANAGEMENT</h3>
+                  <p className="text-xs text-gray-400 leading-relaxed font-outfit">A fully-featured Recipe cookbook application. Enables robust User Authentication, catalog filter queries, and full database create, update, delete (CRUD) operations.</p>
+                  <div className="flex flex-wrap gap-1.5 pt-2">
+                    {['Java', 'React.js', 'Tailwind', 'MySQL', 'REST API'].map(t => <span key={t} className="px-2 py-0.5 bg-white/5 rounded text-[9px] font-mono text-gray-400 border border-white/5">{t}</span>)}
+                  </div>
+                </div>
+                <div className="pt-6 border-t border-white/5 mt-6"><button onClick={() => alert('Code archived.')} className="px-4 py-2 border border-cyber-pink text-cyber-pink rounded text-[10px] font-bold tracking-wider hover:bg-cyber-pink/10 transition-all">VIEW SOURCE CODE</button></div>
+              </div>
+
+              {/* Fake app dashboard */}
+              <div className="lg:col-span-7 glass-panel border border-cyber-pink/30 rounded-2xl overflow-hidden flex flex-col min-h-[380px] relative">
+                <div className="absolute inset-0 animated-border opacity-50 pointer-events-none rounded-2xl" />
+                <div className="bg-cyber-dark p-3 flex justify-between border-b border-white/5 items-center select-none text-[9px] font-mono">
+                  <div className="flex items-center gap-1.5"><Icons.LayoutDashboard /> <span>FOODIES.SYS</span></div>
+                  <span className="text-cyber-pink">ONLINE</span>
+                </div>
+                <div className="p-4 flex-1 flex flex-col space-y-4">
+                  <div className="flex justify-between items-center gap-3 flex-wrap">
+                    <input type="text" placeholder="Search recipes..." value={search} onChange={(e) => setSearch(e.target.value)} className="pl-3 pr-3 py-1 bg-white/5 border border-white/5 rounded text-[10px] text-white focus:outline-none focus:border-cyber-pink" />
+                    <button onClick={handleAdd} className="px-3 py-1 bg-cyber-pink text-white rounded text-[10px] font-mono font-bold flex items-center gap-1"><Icons.Plus /> ADD</button>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 overflow-y-auto max-h-[220px]">
+                    {filtered.map(r => (
+                      <div key={r.id} className="p-3 bg-white/[0.01] border border-white/5 rounded-lg flex flex-col justify-between gap-3 hover:border-white/10 transition-all">
+                        <div className="flex justify-between items-start">
+                          <div>
+                            <span className="text-[7px] text-gray-500 uppercase">{r.category}</span>
+                            <h4 className="text-xs font-bold text-white mt-0.5">{r.title}</h4>
+                          </div>
+                          <button onClick={() => handleLike(r.id)} className="flex items-center gap-1 text-[9px] text-gray-400 hover:text-cyber-pink"><Icons.Heart /> {r.likes}</button>
+                        </div>
+                        <div className="flex justify-between border-t border-white/5 pt-2 text-[7px] text-gray-500">
+                          <span>By {r.creator}</span>
+                          <button onClick={() => setRecipes(recipes.filter(x => x.id !== r.id))} className="text-gray-600 hover:text-cyber-pink">Delete</button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+    };
+
+    // 9. Experience Section
+    const Experience = () => {
+      const tasks = [
+        { t: 'Real-World Project Implementation', d: 'Engineered responsive interfaces and core modules integrated into production workflows.', i: <Icons.Cpu /> },
+        { t: 'AI-Driven Solution Assistance', d: 'Collaborated on implementing machine learning scripts and predictive models.', i: <Icons.Sparkles /> },
+        { t: 'Agile Team Collaboration', d: 'Partnered with lead developers to conduct code reviews and optimize queries.', i: <Icons.User /> }
+      ];
+
+      return (
+        <section id="experience" className="py-24 bg-cyber-dark/50 grid-bg">
+          <div className="max-w-5xl w-[90%] mx-auto">
+            <div className="mb-12">
+              <span className="text-cyber-cyan font-mono text-xs uppercase tracking-widest">// MODULE_05: INDUSTRIAL EXPERIENCE</span>
+              <h2 className="text-3xl md:text-5xl font-black font-orbitron text-white tracking-wider mt-2">EXPERIENCE</h2>
+            </div>
+            <div className="glass-panel border border-white/5 rounded-xl p-6 md:p-8 flex flex-col md:flex-row gap-8">
+              <div className="md:w-1/3 space-y-3">
+                <div className="w-12 h-12 rounded bg-cyber-cyan/5 border border-cyber-cyan/30 flex items-center justify-center text-cyber-cyan font-bold text-base">RX</div>
+                <h3 className="text-lg font-bold">RineX AI Intern</h3>
+                <span className="text-xs text-cyber-cyan block">RineX Technologies</span>
+                <span className="text-[10px] text-gray-500 font-mono block">Oct 2023 - Dec 2023</span>
+              </div>
+              <div className="md:w-2/3 space-y-4">
+                <span className="text-[9px] font-mono text-gray-500 block border-b border-white/5 pb-2">RESPONSIBILITIES_LOG.TXT</span>
+                {tasks.map((t, idx) => (
+                  <div key={idx} onMouseEnter={() => audio.playHover()} className="flex gap-3 items-start group">
+                    <div className="p-1.5 bg-white/5 border border-white/5 rounded group-hover:scale-110 transition-all">{t.i}</div>
+                    <div>
+                      <h4 className="text-xs font-bold text-white group-hover:text-cyber-cyan transition-colors">{t.t}</h4>
+                      <p className="text-[10px] text-gray-400 mt-0.5">{t.d}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+    };
+
+    // 10. Achievements Section
+    const Achievements = () => {
+      const data = [
+        { t: 'Coding Contests', d: 'Solved 150+ coding problems in Java & DSA data structures.', val: '150+ Solved', c: 'border-cyber-cyan' },
+        { t: 'Hackathon Contributor', d: 'Co-developed prototype solutions for health-tech assistants.', val: 'Top Competitor', c: 'border-cyber-purple' },
+        { t: 'Academic Excellence', d: 'Consistently secured top honors in Department with a 9.40 CGPA.', val: '9.40 CGPA', c: 'border-cyber-pink' },
+        { t: 'Problem Solving', d: 'Earned multiple badges for algorithm mastery.', val: 'Silver Badge', c: 'border-cyber-electric' }
+      ];
+
+      return (
+        <section className="py-24 bg-cyber-dark">
+          <div className="max-w-6xl w-[90%] mx-auto">
+            <div className="mb-12">
+              <span className="text-cyber-purple font-mono text-xs uppercase tracking-widest">// MODULE_06: RECOGNITIONS & BADGES</span>
+              <h2 className="text-3xl md:text-5xl font-black font-orbitron text-white tracking-wider mt-2">ACHIEVEMENTS</h2>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+              {data.map((item, idx) => (
+                <div key={idx} onMouseEnter={() => audio.playHover()} className={`glass-panel border p-5 rounded-xl flex flex-col justify-between space-y-4 hover:scale-[1.03] transition-all ${item.c}`}>
+                  <div className="p-2 bg-white/5 rounded w-fit"><Icons.Trophy /></div>
+                  <div>
+                    <h3 className="text-xs font-bold text-white">{item.t}</h3>
+                    <p className="text-[10px] text-gray-500 mt-1">{item.d}</p>
+                  </div>
+                  <div className="border-t border-white/5 pt-3 text-[8px] font-mono text-right text-cyber-cyan">{item.val}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      );
+    };
+
+    // 11. Coursework & Personal Skills (Combined Layout)
+    const CourseworkAndTraits = () => {
+      const subjects = ['Data Structures', 'OOP Java', 'DBMS (MySQL)', 'Operating Systems', 'Computer Networks', 'Web Technologies'];
+      const traits = ['Problem Solving', 'Logical Thinking', 'Team Collaboration', 'Time Management', 'Quick Learner'];
+
+      return (
+        <section className="py-24 bg-cyber-dark/50 grid-bg">
+          <div className="max-w-5xl w-[90%] mx-auto grid grid-cols-1 md:grid-cols-2 gap-12">
+            
+            {/* Coursework */}
+            <div>
+              <span className="text-cyber-cyan font-mono text-xs uppercase tracking-widest">// MODULE_07: CURRICULUM</span>
+              <h2 className="text-2xl font-black font-orbitron text-white mt-1 mb-6">CORE SUBJECTS</h2>
+              <div className="grid grid-cols-2 gap-3">
+                {subjects.map(s => (
+                  <div key={s} onMouseEnter={() => audio.playHover()} className="p-3 bg-white/[0.01] border border-white/5 rounded-lg flex items-center gap-2 hover:border-cyber-cyan/35 hover:bg-white/[0.03] transition-all">
+                    <span className="w-1.5 h-1.5 rounded-full bg-cyber-cyan" />
+                    <span className="text-xs font-semibold text-gray-300">{s}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Soft Skills */}
+            <div>
+              <span className="text-cyber-purple font-mono text-xs uppercase tracking-widest">// MODULE_08: CHARACTERISTICS</span>
+              <h2 className="text-2xl font-black font-orbitron text-white mt-1 mb-6">PERSONAL SKILLS</h2>
+              <div className="grid grid-cols-2 gap-3">
+                {traits.map(t => (
+                  <div key={t} onMouseEnter={() => audio.playHover()} className="p-3 bg-white/[0.01] border border-white/5 rounded-lg flex items-center gap-2 hover:border-cyber-purple/35 hover:bg-white/[0.03] transition-all">
+                    <span className="w-1.5 h-1.5 rounded-full bg-cyber-purple animate-ping" />
+                    <span className="text-xs font-semibold text-gray-300">{t}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+          </div>
+        </section>
+      );
+    };
+
+    // 12. Certificates Showcase Gallery
+    const Certificates = () => {
+      const [selected, setSelected] = useState(null);
+      const list = [
+        { title: 'Java Programming Foundations', issuer: 'RineX AI Technologies', cred: 'RX-JV-2023-908', img: 'https://images.unsplash.com/photo-1589330694653-ded6df53f7ee?auto=format&fit=crop&q=80&w=600' },
+        { title: 'Data Structures and Algorithms', issuer: 'NPTEL Syllabus', cred: 'NP-DSA-2024-510', img: 'https://images.unsplash.com/photo-1543269865-cbf427effbad?auto=format&fit=crop&q=80&w=600' }
+      ];
+
+      return (
+        <section className="py-24 bg-cyber-dark">
+          <div className="max-w-4xl w-[90%] mx-auto">
+            <div className="mb-12">
+              <span className="text-cyber-pink font-mono text-xs uppercase tracking-widest">// MODULE_09: CREDENTIALS</span>
+              <h2 className="text-3xl md:text-5xl font-black font-orbitron text-white tracking-wider mt-2">CERTIFICATES</h2>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              {list.map((c, idx) => (
+                <div key={idx} onClick={() => { audio.playClick(); setSelected(c); }} onMouseEnter={() => audio.playHover()} className="glass-panel border border-white/5 rounded-xl overflow-hidden hover:border-cyber-pink/30 cursor-pointer group">
+                  <div className="h-32 bg-gray-900 relative">
+                    <div className="w-full h-full bg-cover bg-center opacity-60 group-hover:scale-105 transition-all" style={{ backgroundImage: `url(${c.img})` }} />
+                    <div className="scanner-line absolute left-0 w-full opacity-35" />
+                  </div>
+                  <div className="p-4 space-y-2">
+                    <span className="text-[7px] font-mono text-cyber-pink uppercase block">{c.issuer}</span>
+                    <h3 className="text-xs font-bold text-white">{c.title}</h3>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {selected && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-cyber-dark/90 backdrop-blur-sm">
+                <div className="relative w-full max-w-md glass-panel border border-cyber-pink/30 p-6 rounded-xl space-y-6">
+                  <button onClick={() => { audio.playClick(); setSelected(null); }} className="absolute top-4 right-4 p-1.5 rounded-full border border-white/5 text-gray-400 hover:text-white"><Icons.X /></button>
+                  <div className="flex gap-3">
+                    <div className="p-2 bg-cyber-pink/15 text-cyber-pink rounded"><Icons.Award /></div>
+                    <div>
+                      <h3 className="text-sm font-bold text-white">{selected.title}</h3>
+                      <p className="text-[10px] text-cyber-pink font-mono">{selected.issuer}</p>
+                    </div>
+                  </div>
+                  <div className="border border-white/5 bg-black p-4 rounded text-center relative overflow-hidden flex flex-col justify-between h-40">
+                    <div className="scanner-line absolute left-0 w-full opacity-30" />
+                    <div className="text-[7px] font-mono text-gray-500">CREDENTIAL_VAULT.SYS</div>
+                    <div className="font-orbitron font-extrabold text-white text-xs tracking-wider">SHREYA NIDAVANI</div>
+                    <div className="text-[7px] text-gray-500 font-mono">CRED_ID: {selected.cred}</div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+      );
+    };
+
+    // 13. Live Coding Terminal Component
+    const LiveCoding = () => {
+      const [tab, setTab] = useState('Java');
+      const [logs, setLogs] = useState([]);
+      const [running, setRunning] = useState(false);
+      const [text, setText] = useState('');
+      const [charIdx, setCharIdx] = useState(0);
+
+      const snippets = {
+        Java: `public class BinarySearch {
+    public static int search(int[] arr, int target) {
+        int left = 0, right = arr.length - 1;
+        while (left <= right) {
+            int mid = left + (right - left) / 2;
+            if (arr[mid] == target) return mid;
+            if (arr[mid] < target) left = mid + 1;
+            else right = mid - 1;
+        }
+        return -1;
+    }
+}`,
+        JavaScript: `import React, { useState } from 'react';
+export function Counter() {
+  const [count, setCount] = useState(0);
+  return <button onClick={() => setCount(c => c + 1)}>Count: {count}</button>;
+}`
+      };
+
+      useEffect(() => { setCharIdx(0); setText(''); setLogs([]); }, [tab]);
+      useEffect(() => {
+        const c = snippets[tab];
+        if (charIdx < c.length) {
+          const t = setTimeout(() => { setText(p => p + c[charIdx]); setCharIdx(p => p + 1); }, 4);
+          return () => clearTimeout(t);
+        }
+      }, [charIdx, tab]);
+
+      const handleExecute = () => {
+        if (running) return;
+        audio.playClick();
+        setRunning(true);
+        setLogs(['[info] Initializing compiler sandbox...', '[info] Parsing compilation files...']);
+        setTimeout(() => {
+          if (tab === 'Java') {
+            setLogs(p => [...p, '[build] Compiling BinarySearch.java...', '[run] Executing binary search on target array [10, 20, 30, 40], target=30...', '[result] SUCCESS: Target found at Index 2.']);
+          } else {
+            setLogs(p => [...p, '[build] Bundling React jsx components...', '[run] Mount smart count elements...', '[result] Counter Mounted. state: {count: 0}']);
+          }
+          setRunning(false);
+        }, 1200);
+      };
+
+      return (
+        <section id="terminal" className="py-24 bg-cyber-dark">
+          <div className="max-w-4xl w-[90%] mx-auto">
+            <div className="mb-12">
+              <span className="text-cyber-cyan font-mono text-xs uppercase tracking-widest">// MODULE_10: LIVE COMPILE SANDBOX</span>
+              <h2 className="text-3xl md:text-5xl font-black font-orbitron text-white tracking-wider mt-2">COMPILER CONSOLE</h2>
+            </div>
+            <div className="rounded-xl border border-cyber-cyan/35 shadow-[0_0_20px_rgba(0,240,255,0.05)] overflow-hidden bg-cyber-cardDark flex flex-col min-h-[380px]">
+              <div className="bg-cyber-dark p-3 flex justify-between border-b border-white/5 text-[9px] font-mono text-gray-500">
+                <div className="flex items-center gap-1.5"><Icons.Terminal /> <span>shreya@compiler:~</span></div>
+                <div className="flex gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-red-500/80" /><span className="w-2.5 h-2.5 rounded-full bg-green-500/80" /></div>
+              </div>
+              <div className="bg-cyber-dark/40 border-b border-white/5 flex gap-2 p-2 text-[9px] font-mono">
+                {['Java', 'JavaScript'].map(t => (
+                  <button key={t} onClick={() => { if (!running) { audio.playClick(); setTab(t); } }} className={`px-3 py-1 rounded ${tab === t ? 'bg-cyber-cyan/15 text-cyber-cyan' : 'text-gray-500'}`}>{t === 'Java' ? 'BinarySearch.java' : 'Counter.jsx'}</button>
+                ))}
+              </div>
+              <div className="flex-1 p-4 grid grid-cols-1 md:grid-cols-2 gap-4 font-mono text-[10px]">
+                <div className="p-3 bg-cyber-dark/80 border border-white/5 rounded overflow-x-auto min-h-[160px]">
+                  <pre className="text-gray-300 leading-relaxed whitespace-pre">{text}<span className="w-1 h-3.5 bg-cyber-cyan ml-0.5 inline-block animate-pulse" /></pre>
+                </div>
+                <div className="p-3 bg-black border border-white/5 rounded flex flex-col justify-between min-h-[160px]">
+                  <div className="space-y-1.5 overflow-y-auto max-h-[180px]">
+                    {logs.map((l, idx) => <div key={idx} className={l.includes('[result]') ? 'text-green-400 font-bold' : l.includes('[run]') ? 'text-cyber-cyan' : 'text-gray-500'}>{l}</div>)}
+                    {!running && logs.length === 0 && <div className="text-gray-600">Console idle. Click Run.</div>}
+                  </div>
+                  <button onClick={handleExecute} disabled={running} className="mt-4 px-3 py-2 bg-cyber-cyan text-black rounded font-bold text-[9px] hover:shadow-[0_0_10px_#00f0ff] flex items-center gap-1 justify-center"><Icons.Play /> RUN PROGRAM</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+    };
+
+    // 14. Contact Form Component
+    const Contact = () => {
+      const [form, setForm] = useState({ name: '', email: '', msg: '' });
+      const [sent, setSent] = useState(false);
+
+      const handleSend = (e) => {
+        e.preventDefault();
+        audio.playClick();
+        setSent(true);
+        if (window.confetti) {
+          window.confetti({ particleCount: 60, spread: 50, colors: ['#00f0ff', '#bd00ff'] });
+        }
+        setTimeout(() => { setSent(false); setForm({ name: '', email: '', msg: '' }); }, 3000);
+      };
+
+      return (
+        <section id="contact" className="py-24 bg-cyber-dark/50 grid-bg">
+          <div className="max-w-5xl w-[90%] mx-auto">
+            <div className="mb-12">
+              <span className="text-cyber-cyan font-mono text-xs uppercase tracking-widest">// MODULE_11: SECURE PIPELINE</span>
+              <h2 className="text-3xl md:text-5xl font-black font-orbitron text-white tracking-wider mt-2">CONTACT ME</h2>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-stretch">
+              <div className="md:col-span-5 glass-panel border border-white/5 p-6 rounded-2xl flex flex-col justify-between">
+                <div className="space-y-4">
+                  <h3 className="text-base font-bold">Coordinates</h3>
+                  <div className="space-y-3 font-space text-xs">
+                    <div className="flex items-center gap-3"><div className="p-2 bg-white/5 rounded border border-white/5"><Icons.Mail /></div><span>shreyanidavani203@gmail.com</span></div>
+                    <div className="flex items-center gap-3"><div className="p-2 bg-white/5 rounded border border-white/5"><Icons.Phone /></div><span>+91 6362220448</span></div>
+                    <div className="flex items-center gap-3"><div className="p-2 bg-white/5 rounded border border-white/5"><Icons.MapPin /></div><span>Belagavi, Karnataka, India</span></div>
+                  </div>
+                </div>
+              </div>
+              <div className="md:col-span-7 glass-panel border border-white/5 p-6 rounded-2xl">
+                {sent ? (
+                  <div className="flex flex-col items-center justify-center text-center h-full py-10 space-y-2"><Icons.CheckCircle /><h3 className="text-sm font-bold font-orbitron">TRANSMISSION COMPLETED</h3></div>
+                ) : (
+                  <form onSubmit={handleSend} className="space-y-4 text-xs font-space">
+                    <input type="text" placeholder="NAME" required value={form.name} onChange={e => setForm({...form, name:e.target.value})} className="w-full p-3 bg-white/5 border border-white/5 focus:border-cyber-cyan focus:outline-none rounded text-white" />
+                    <input type="email" placeholder="EMAIL" required value={form.email} onChange={e => setForm({...form, email:e.target.value})} className="w-full p-3 bg-white/5 border border-white/5 focus:border-cyber-cyan focus:outline-none rounded text-white" />
+                    <textarea placeholder="MESSAGE" required rows="3" value={form.msg} onChange={e => setForm({...form, msg:e.target.value})} className="w-full p-3 bg-white/5 border border-white/5 focus:border-cyber-cyan focus:outline-none rounded text-white resize-none" />
+                    <button type="submit" className="w-full py-3 bg-gradient-to-r from-cyber-electric to-cyber-purple text-white font-bold tracking-widest hover:shadow-lg transition-all rounded">TRANSMIT PAYLOAD</button>
+                  </form>
+                )}
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+    };
+
+    // 15. Chatbot Widget Component
+    const Chatbot = () => {
+      const [open, setOpen] = useState(false);
+      const [messages, setMessages] = useState([{ sender: 'bot', text: 'Hello! I am Shreya\'s Digital Assistant. Ask me anything about her skills, projects, or academics.' }]);
+      const [typing, setTyping] = useState(false);
+
+      const canned = [
+        { q: 'About Shreya', a: 'Shreya Nidavani is an Information Science student at KLS GIT. She is an expert in Java programming, data structures, and web components.' },
+        { q: 'Skills', a: 'Her core tech skills are Java, DSA, HTML, CSS, JavaScript, MySQL, and development workflow systems like Git/GitHub.' },
+        { q: 'Project', a: 'Her primary showcased project is the Recipe Management System, implementing secure auth, search filtering, and CRUD dashboards.' },
+        { q: 'Contact info', a: 'You can email her at shreyanidavani203@gmail.com or call +91 6362220448.' }
+      ];
+
+      const handleQuery = (cItem) => {
+        audio.playClick();
+        setMessages(prev => [...prev, { sender: 'user', text: cItem.q }]);
+        setTyping(true);
+        setTimeout(() => {
+          setMessages(prev => [...prev, { sender: 'bot', text: cItem.a }]);
+          setTyping(false);
+          audio.playClick();
+        }, 600);
+      };
+
+      return (
+        <div className="fixed bottom-6 right-6 z-40 font-outfit text-xs">
+          {!open && (
+            <button onClick={() => { audio.playClick(); setOpen(true); }} className="w-12 h-12 rounded-full bg-gradient-to-r from-cyber-cyan to-cyber-electric text-white flex items-center justify-center shadow-lg hover:scale-105 transition-all"><Icons.Bot /></button>
+          )}
+          {open && (
+            <div className="w-80 h-[380px] glass-panel border border-cyber-cyan/35 rounded-xl flex flex-col justify-between shadow-2xl overflow-hidden animate-fade-in">
+              <div className="bg-cyber-dark p-3 flex justify-between border-b border-white/5 items-center">
+                <span className="font-bold text-white flex items-center gap-1.5"><Icons.Bot /> ASSIST.EXE</span>
+                <button onClick={() => { audio.playClick(); setOpen(false); }} className="text-gray-500 hover:text-white"><Icons.X /></button>
+              </div>
+              <div className="flex-1 p-3 overflow-y-auto space-y-3 bg-cyber-dark/40">
+                {messages.map((m, idx) => (
+                  <div key={idx} className={`p-2 rounded max-w-[80%] ${m.sender === 'user' ? 'bg-cyber-purple/10 border border-cyber-purple/20 ml-auto text-right text-white' : 'bg-white/5 border border-white/5 text-gray-300'}`}>{m.text}</div>
+                ))}
+                {typing && <div className="text-gray-600 italic">Typing...</div>}
+              </div>
+              <div className="p-2 border-t border-white/5 bg-cyber-dark/60 flex flex-wrap gap-1">
+                {canned.map((c, idx) => <button key={idx} onClick={() => handleQuery(c)} className="px-2 py-0.5 bg-white/5 border border-white/5 hover:border-cyber-cyan/30 rounded-full text-[9px] text-gray-400 hover:text-cyber-cyan transition-all">{c.q}</button>)}
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    };
+
+    // 16. Footer
+    const Footer = () => {
+      return (
+        <footer className="bg-cyber-dark py-8 border-t border-white/5 text-center text-[10px] text-gray-500 font-mono select-none">
+          <div>© {new Date().getFullYear()} - SHREYA NIDAVANI PORTFOLIO. ALL RIGHTS RESERVED.</div>
+        </footer>
+      );
+    };
+
+    // Central App Coordinator
+    function App() {
+      const [cinematic, setCinematic] = useState(false);
+      const [sound, setSound] = useState(false);
+      const [dark, setDark] = useState(true);
+
+      useEffect(() => {
+        if (!cinematic) return;
+        const lenis = new Lenis({ duration: 1.2, smoothWheel: true });
+        const raf = (time) => { lenis.raf(time); requestAnimationFrame(raf); };
+        requestAnimationFrame(raf);
+        return () => lenis.destroy();
+      }, [cinematic]);
+
+      useEffect(() => {
+        const root = document.documentElement;
+        if (dark) { root.classList.add('dark'); root.classList.remove('light'); root.style.backgroundColor = '#08080a'; }
+        else { root.classList.add('light'); root.classList.remove('dark'); root.style.backgroundColor = '#f3f4f6'; }
+      }, [dark]);
+
+      return (
+        <>
+          {!cinematic ? (
+            <OpeningCinematic onComplete={() => setCinematic(true)} />
+          ) : (
+            <div className={dark ? 'bg-cyber-dark text-white' : 'bg-cyber-light text-gray-900'}>
+              <CustomCursor />
+              <Navbar soundEnabled={sound} setSoundEnabled={setSound} darkMode={dark} setDarkMode={setDark} />
+              <Hero />
+              <About />
+              <Education />
+              <Skills />
+              <Projects />
+              <Experience />
+              <Achievements />
+              <CourseworkAndTraits />
+              <Certificates />
+              <LiveCoding />
+              <Contact />
+              <Chatbot />
+              <Footer />
+            </div>
+          )}
+        </>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+
+</body>
+</html>
