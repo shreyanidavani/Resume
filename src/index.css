@@ -3,8 +3,20 @@
 @tailwind utilities;
 
 @layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-size: 16px;
+  }
+
   body {
-    @apply transition-colors duration-500;
+    @apply bg-cyber-dark text-white font-outfit antialiased overflow-x-hidden transition-colors duration-500;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 }
 
@@ -42,21 +54,25 @@
 }
 
 .neon-border-blue {
+  border: 1px solid;
   box-shadow: 0 0 10px rgba(0, 82, 255, 0.2), inset 0 0 10px rgba(0, 82, 255, 0.1);
   border-color: rgba(0, 82, 255, 0.4);
 }
 
 .neon-border-purple {
+  border: 1px solid;
   box-shadow: 0 0 10px rgba(189, 0, 255, 0.2), inset 0 0 10px rgba(189, 0, 255, 0.1);
   border-color: rgba(189, 0, 255, 0.4);
 }
 
 .neon-border-cyan {
+  border: 1px solid;
   box-shadow: 0 0 15px rgba(0, 240, 255, 0.25), inset 0 0 10px rgba(0, 240, 255, 0.1);
   border-color: rgba(0, 240, 255, 0.5);
 }
 
 .neon-border-pink {
+  border: 1px solid;
   box-shadow: 0 0 10px rgba(255, 0, 122, 0.2), inset 0 0 10px rgba(255, 0, 122, 0.1);
   border-color: rgba(255, 0, 122, 0.4);
 }
@@ -67,6 +83,8 @@
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid rgba(255, 255, 255, 0.05);
+  /* FIX: will-change promotes backdrop-filter to its own compositor layer, preventing repaint on scroll */
+  will-change: transform;
 }
 
 .light .glass-panel {
@@ -76,7 +94,11 @@
   border: 1px solid rgba(0, 0, 0, 0.06);
 }
 
-/* Hologram Overlay Scanner Effect */
+/* Hologram Overlay Scanner Effect — FIX 3: parent needs position:relative */
+.hologram-overlay {
+  position: relative;
+  overflow: hidden;
+}
 .hologram-overlay::after {
   content: " ";
   display: block;
@@ -88,9 +110,11 @@
   pointer-events: none;
 }
 
-/* Cyber Scanline */
+/* Cyber Scanline — FIX 1 & 2: added top: 0 and use transform-based animation */
 .scanner-line {
   position: absolute;
+  top: 0;
+  left: 0;
   width: 100%;
   height: 4px;
   background: linear-gradient(180deg, transparent, rgba(0, 240, 255, 0.7), transparent);
@@ -108,7 +132,9 @@
     linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
 }
 
+/* FIX 5: added missing background-size so light mode grid is visible */
 .light .grid-bg {
+  background-size: 40px 40px;
   background-image: 
     linear-gradient(to right, rgba(0, 0, 0, 0.03) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(0, 0, 0, 0.03) 1px, transparent 1px);
@@ -125,10 +151,13 @@
   inset: 0;
   border-radius: inherit;
   padding: 1px;
+  /* FIX: box-sizing ensures padding doesn't expand element beyond inset:0 bounds */
+  box-sizing: border-box;
   background: linear-gradient(90deg, #0052ff, #bd00ff, #00f0ff, #ff007a, #0052ff);
   background-size: 400% 400%;
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   mask-composite: exclude;
   animation: border-rotate 8s linear infinite;
   pointer-events: none;
@@ -166,4 +195,16 @@
 
 .animate-fade-in {
   animation: fadeIn 0.4s ease-out forwards;
+}
+
+/* Scan keyframe — FIX: use calc(100%) scoped to parent, not 100vh (viewport) */
+@keyframes scan {
+  0%   { transform: translateY(-100%); }
+  100% { transform: translateY(2000%); }
+}
+
+/* Float keyframe for animated elements */
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50%       { transform: translateY(-12px); }
 }
